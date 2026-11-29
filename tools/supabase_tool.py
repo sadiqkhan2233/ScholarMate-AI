@@ -12,7 +12,7 @@ _client = None
 def get_client():
     global _client
     if _client is None:
-               url = get_secret("SUPABASE_URL")
+        url = get_secret("SUPABASE_URL")
         key = get_secret("SUPABASE_KEY")
         if not url or not key:
             raise ValueError("SUPABASE_URL or SUPABASE_KEY is missing. Check your Secrets.")

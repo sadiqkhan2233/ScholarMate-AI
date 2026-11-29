@@ -12,10 +12,15 @@ _client = None
 def get_client():
     global _client
     if _client is None:
-        url = get_secret("SUPABASE_URL")
+               url = get_secret("SUPABASE_URL")
         key = get_secret("SUPABASE_KEY")
         if not url or not key:
             raise ValueError("SUPABASE_URL or SUPABASE_KEY is missing. Check your Secrets.")
+        # Clean the URL: remove spaces, quotes and anything after .supabase.co
+        url = url.strip().strip('"').strip("'")
+        if ".supabase.co" in url:
+            url = url.split(".supabase.co")[0] + ".supabase.co"
+        key = key.strip().strip('"').strip("'")
         _client = create_client(url, key)
     return _client
 

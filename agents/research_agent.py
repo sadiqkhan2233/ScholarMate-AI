@@ -9,7 +9,7 @@ from utils.validators import clean_scholarship
 
 # If Groq says "model not found", check console.groq.com/docs/models
 # and change this one line.
-GROQ_MODEL = "groq/llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b
 
 RESEARCH_TARGETS = {
     "international": [

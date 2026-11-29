@@ -44,3 +44,11 @@ def save_profile(data):
         get_client().table("student_profiles").update(data).eq("id", existing["id"]).execute()
     else:
         get_client().table("student_profiles").insert(data).execute()
+
+
+def save_scholarships(rows):
+    """Saves scholarships. Same official_url is updated, not duplicated."""
+    if not rows:
+        return 0
+    get_client().table("scholarships").upsert(rows, on_conflict="official_url").execute()
+    return len(rows)

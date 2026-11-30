@@ -72,15 +72,21 @@ def generate_document(doc_type, profile, scholarship, doc_texts, notes=""):
         raise ValueError("GROQ_API_KEY is missing. Check your Secrets.")
     prompt = (f"{INSTRUCTIONS[doc_type]}\n\nSCHOLARSHIP INFO:\n{_scholarship_info(scholarship)}"
               f"\n\nSTUDENT FACTS:\n{_facts(profile, doc_texts, notes)}")
-    client = Groq(api_key=key)
-    response = client.chat.completions.create(
-        model=MODEL,
-        messages=[{"role": "system", "content": SYSTEM},
-                  {"role": "user", "content": prompt}],
-        temperature=0.3,
-        max_tokens=3000,
-    )
-    text = (response.choices[0].message.content or "").strip()
-    if not text:
-        raise ValueError("The AI returned an empty answer. Please try again.")
-    return text
+      client = Groq(api_key=key)
+    text = ""
+    reason = ""
+    for tokens in (6000, 10000):  # try once more with more space if needed
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "system", "content": SYSTEM},
+                      {"role": "user", "content": prompt}],
+            temperature=0.3,
+            max_tokens=tokens,
+            extra_body={"reasoning_effort": "low"},
+        )
+        choice = response.choices[0]
+        text = (choice.message.content or "").strip()
+        reason = str(choice.finish_reason)
+        if text:
+            return text
+    raise ValueError(f"The AI returned an empty answer (reason: {reason}). Please try again.")

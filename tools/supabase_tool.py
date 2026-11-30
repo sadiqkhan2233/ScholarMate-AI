@@ -30,6 +30,7 @@ def count_rows(table):
     return result.count or 0
 
 
+# ---------- Student profile ----------
 def get_profile():
     result = (get_client().table("student_profiles").select("*")
               .order("created_at").limit(1).execute())
@@ -46,6 +47,7 @@ def save_profile(data):
         get_client().table("student_profiles").insert(data).execute()
 
 
+# ---------- Scholarships ----------
 def save_scholarships(rows):
     """Saves scholarships. Same official_url is updated, not duplicated."""
     if not rows:
@@ -58,6 +60,7 @@ def get_scholarships():
     return get_client().table("scholarships").select("*").execute().data
 
 
+# ---------- Eligibility ----------
 def save_eligibility(rows):
     """One result per student + scholarship. Running again updates, not duplicates."""
     if not rows:
@@ -67,6 +70,7 @@ def save_eligibility(rows):
     return len(rows)
 
 
+# ---------- Documents ----------
 def save_document(row):
     get_client().table("documents").insert(row).execute()
 

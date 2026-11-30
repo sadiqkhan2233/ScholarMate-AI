@@ -113,3 +113,41 @@ def update_application(app_id, fields):
 def save_fill_report(student_id, scholarship_id, report):
     app_id = start_application(student_id, scholarship_id)
     update_application(app_id, {"fill_report": report})
+
+
+# ---------- Deadlines and logs ----------
+def sync_deadlines():
+    """Copies scholarship deadlines into the deadlines table. Returns how many changed."""
+    client = get_client()
+    existing = {d["scholarship_id"]: d for d in client.table("deadlines").select("*").execute().data}
+    new_rows, changed = [], 0
+    for s in get_scholarships():
+        if not s.get("deadline"):
+            continue
+        d = existing.get(s["id"])
+        if d is None:
+            new_rows.append({"scholarship_id": s["id"], "deadline_date": s["deadline"],
+                             "reminder_sent": False})
+        elif str(d.get("deadline_date")) != s["deadline"]:
+            client.table("deadlines").update(
+                {"deadline_date": s["deadline"], "reminder_sent": False}).eq("id", d["id"]).execute()
+            changed += 1
+    if new_rows:
+        client.table("deadlines").insert(new_rows).execute()
+    return changed + len(new_rows)
+
+
+def mark_expired():
+    """Marks scholarships with a passed deadline as closed. Returns how many changed."""
+    from datetime import date
+    result = (get_client().table("scholarships").update({"status": "closed"})
+              .lt("deadline", date.today().isoformat()).neq("status", "closed").execute())
+    return len(result.data or [])
+
+
+def log_agent(agent, message):
+    try:
+        get_client().table("agent_logs").insert(
+            {"agent": agent, "message": str(message)[:500]}).execute()
+    except Exception:
+        pass

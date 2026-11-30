@@ -2,3 +2,6 @@ streamlit
 supabase
 pandas
 tavily-python
+pymupdf
+python-docx
+groq

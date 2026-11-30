@@ -52,3 +52,16 @@ def save_scholarships(rows):
         return 0
     get_client().table("scholarships").upsert(rows, on_conflict="official_url").execute()
     return len(rows)
+
+
+def get_scholarships():
+    return get_client().table("scholarships").select("*").execute().data
+
+
+def save_eligibility(rows):
+    """One result per student + scholarship. Running again updates, not duplicates."""
+    if not rows:
+        return 0
+    get_client().table("eligibility_results").upsert(
+        rows, on_conflict="student_id,scholarship_id").execute()
+    return len(rows)

@@ -65,3 +65,17 @@ def save_eligibility(rows):
     get_client().table("eligibility_results").upsert(
         rows, on_conflict="student_id,scholarship_id").execute()
     return len(rows)
+
+
+def save_document(row):
+    get_client().table("documents").insert(row).execute()
+
+
+def list_documents(student_id):
+    return (get_client().table("documents").select("*")
+            .eq("student_id", student_id).order("created_at", desc=True)
+            .execute().data)
+
+
+def delete_document(doc_id):
+    get_client().table("documents").delete().eq("id", doc_id).execute()

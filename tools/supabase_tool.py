@@ -83,3 +83,33 @@ def list_documents(student_id):
 
 def delete_document(doc_id):
     get_client().table("documents").delete().eq("id", doc_id).execute()
+
+
+# ---------- Applications ----------
+def get_applications(student_id):
+    return (get_client().table("applications").select("*")
+            .eq("student_id", student_id).order("created_at", desc=True)
+            .execute().data)
+
+
+def start_application(student_id, scholarship_id):
+    existing = (get_client().table("applications").select("id")
+                .eq("student_id", student_id).eq("scholarship_id", scholarship_id)
+                .execute().data)
+    if existing:
+        return existing[0]["id"]
+    created = get_client().table("applications").insert({
+        "student_id": student_id, "scholarship_id": scholarship_id,
+        "application_status": "Planned"}).execute().data
+    return created[0]["id"]
+
+
+def update_application(app_id, fields):
+    fields = dict(fields)
+    fields["updated_at"] = datetime.now(timezone.utc).isoformat()
+    get_client().table("applications").update(fields).eq("id", app_id).execute()
+
+
+def save_fill_report(student_id, scholarship_id, report):
+    app_id = start_application(student_id, scholarship_id)
+    update_application(app_id, {"fill_report": report})

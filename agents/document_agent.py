@@ -72,9 +72,9 @@ def generate_document(doc_type, profile, scholarship, doc_texts, notes=""):
         raise ValueError("GROQ_API_KEY is missing. Check your Secrets.")
     prompt = (f"{INSTRUCTIONS[doc_type]}\n\nSCHOLARSHIP INFO:\n{_scholarship_info(scholarship)}"
               f"\n\nSTUDENT FACTS:\n{_facts(profile, doc_texts, notes)}")
-      client = Groq(api_key=key)
+    client = Groq(api_key=key)
     text = ""
-    reason = ""
+    reason = "" 
     for tokens in (6000, 10000):  # try once more with more space if needed
         response = client.chat.completions.create(
             model=MODEL,
